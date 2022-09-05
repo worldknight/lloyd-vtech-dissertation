@@ -7,7 +7,7 @@
 
 #Setup
 require(tidyverse)
-require (dplyr)
+require(dplyr)
 require(tidycensus)
 require(tigris)
 require(segregation)
@@ -244,7 +244,7 @@ wm_plot <- ggplot(va_shape, aes(fill = wl)) +
 
 ggsave(
   "virginia_wm_dissimilarity.png",
-  plot=was_plot,
+  plot=wm_plot,
   device = png,
   path = NULL,
   scale = 1,
