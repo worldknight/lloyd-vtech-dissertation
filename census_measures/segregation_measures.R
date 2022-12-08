@@ -16,7 +16,7 @@ require(ggplot2)
 require(data.table)
 
 ##tidycensus::census_api_key("YOUR KEY", install = T)
-setwd("~/GitHub/hate-crime-peoplehood/census_api/")
+setwd("~/GitHub/hate-crime-peoplehood/census_measures/")
 
 #Defining Racial Groups
 racegroups = c(
