@@ -1,7 +1,7 @@
 #Hate Crime as Attacks on Peoplehood
 #Jonathan A. LLoyd
 #Virginia Tech Department of Sociology
-#Last Updated: 01.07.2023
+#Last Updated: 01.08.2023
 
 #Setup
 #install.pakages("devtools)
@@ -11,7 +11,7 @@ require(tidycensus)
 require(readr)
 require(kaggler)
 
-setwd("~/GitHub/hate-crime-peoplehood/")
+setwd("~/GitHub/hate-crime-peoplehood/data_wrangling/")
 kgl_auth(creds_file = 'kaggle.json')
 response <- kgl_datasets_download_all(owner_dataset = "sergejnuss/united-states-cities-database")
 hate_crime <- read_csv("hate_crime.csv")

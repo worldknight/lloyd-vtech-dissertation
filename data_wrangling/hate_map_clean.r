@@ -1,7 +1,7 @@
 #Hate Crime as Attacks on Peoplehood
 #Jonathan A. LLoyd
 #Virginia Tech Department of Sociology
-#Last Updated: 12.07.2022
+#Last Updated: 12.08.2022
 
 #Setup
 require(tidyverse)
@@ -11,7 +11,7 @@ require(readr)
 require(stringr)
 
 ##tidycensus::census_api_key("YOUR KEY", install = T)
-setwd("~/GitHub/hate-crime-peoplehood/hate_group/")
+setwd("~/GitHub/hate-crime-peoplehood/data_wrangling/")
 states <- unique(fips_codes$state_name)[1:51]
 
 #Data Import
@@ -66,9 +66,44 @@ merged_all<- merged_all %>% arrange(., title, city)
 merged_all <- merged_all[-c(44, 555),]
 rownames(merged_all) <- 1:nrow(merged_all)
 
-#Update 36 unassigned counties
-
+#Update 36 unassigned counties using address information
+merged_all[2, "county_name"] <- 'Manatee'
+merged_all[7, "county_name"] <- 'New Haven'
+merged_all[12, "county_name"] <- 'Hillsborough'
+merged_all[13, "county_name"] <- 'Middlesex'
+merged_all[25, "county_name"] <- 'Los Angeles'
+merged_all[26, "county_name"] <- 'Los Angeles'
+merged_all[30, "county_name"] <- 'Brevard'
+merged_all[34, "county_name"] <- 'Alamance'
+merged_all[46, "county_name"] <- 'Los Angeles'
+merged_all[53, "county_name"] <- 'Allegheny'
+merged_all[68, "county_name"] <- 'Charles'
+merged_all[79, "county_name"] <- 'Ventura'
+merged_all[89, "county_name"] <- 'Butler'
+merged_all[96, "county_name"] <- 'Bowie'
+merged_all[104, "county_name"] <- 'Washington'
+merged_all[112, "county_name"] <- 'Los Angeles'
+merged_all[114, "county_name"] <- 'Monroe'
+merged_all[117, "county_name"] <- 'Floyd'
+merged_all[138, "county_name"] <- 'San Bernardino'
+merged_all[183, "county_name"] <- 'Howard'
+merged_all[278, "county_name"] <- 'Delaware'
+merged_all[285, "county_name"] <- 'Queens'
+merged_all[293, "county_name"] <- 'Berkeley'
+merged_all[316, "county_name"] <- 'Caswell'
+merged_all[330, "county_name"] <- 'Burlington'
+merged_all[352, "county_name"] <- 'Suffolk'
+merged_all[399, "county_name"] <- 'Somerset'
+merged_all[412, "county_name"] <- 'Burlington'
+merged_all[450, "county_name"] <- 'Travis'
+merged_all[471, "county_name"] <- 'Suffolk'
+merged_all[498, "county_name"] <- 'Dutchess'
+merged_all[521, "county_name"] <- 'Cheshire'
+merged_all[540, "county_name"] <- 'Washington'
+merged_all[559, "county_name"] <- 'Los Angeles'
+merged_all[570, "county_name"] <- 'Wilkes'
+merged_all <- merged_all[-137,]
+merged_all$county_name <- tolower(merged_all$county_name)
 
 #Export
 write.csv(merged_all, "hg_data.csv", row.names = F)
-
