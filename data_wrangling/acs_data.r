@@ -1,7 +1,7 @@
 #Hate Crime as Attacks on Peoplehood
 #Jonathan A. LLoyd
 #Virginia Tech Department of Sociology
-#Last Updated: 08.12.2022
+#Last Updated: 01.08.2023
 
 #Note: Looping functions are not currently supported with census block data. 
 
@@ -16,7 +16,8 @@ require(ggplot2)
 require(data.table)
 
 ##tidycensus::census_api_key("YOUR KEY", install = T)
-setwd("~/GitHub/hate-crime-peoplehood/census_measures/")
+setwd("~/GitHub/hate-crime-peoplehood/data_wrangling/")
+states <- unique(fips_codes$state_name)[1:51]
 
 #Defining Racial Groups
 racegroups = c(
@@ -30,17 +31,17 @@ racegroups = c(
 	total = "B03002_001")
 
 #Defining Area and Pulling from Census API
-va_acs_data <- get_acs(
-	geography = "block group",
+acs_data <- get_acs(
+	geography = "tract",
 	variables = racegroups,
-	state = "VA",
+	state = states,
 	geometry = F,
 	year = 2020,
 	survey = "acs5",
 	output = "tidy"
 	)
 
-va_acs_data <- va_acs_data %>%
+acs_data <- acs_data %>%
 	mutate(
 		county_code = substr(
 			GEOID, 1, 5)) 
@@ -49,7 +50,7 @@ va_acs_data <- va_acs_data %>%
 
 ##White-Black
 
-wb_data <- va_acs_data %>%
+wb_data <- acs_data %>%
   filter(variable %in% c("white", "black")) %>%
 	group_by(county_code) %>%
 	group_modify(~
@@ -59,14 +60,14 @@ wb_data <- va_acs_data %>%
 	     weight = "estimate"
 	   )) %>% arrange(desc(est))
 
-va_acs_data <- merge(va_acs_data, 
+acs_data <- merge(acs_data, 
                      wb_data[, c ("est", "county_code")], 
                      by = "county_code")
-va_acs_data <- rename(va_acs_data, wb = est)
+acs_data <- rename(acs_data, wb = est)
 
 
 ##White- American Indian
-waman_data <- va_acs_data %>%
+waman_data <- acs_data %>%
   filter(variable %in% c("white", "american_indian_alaska_native")) %>%
   group_by(county_code) %>%
   group_modify(~
@@ -76,14 +77,14 @@ waman_data <- va_acs_data %>%
                                weight = "estimate"
                  )) %>% arrange(desc(est))
 
-va_acs_data <- merge(va_acs_data, 
+acs_data <- merge(acs_data, 
                      waman_data[, c ("est", "county_code")], 
                      by = "county_code")
-va_acs_data <- rename(va_acs_data, waman = est)
+acs_data <- rename(acs_data, waman = est)
 
 ##White-Asian
 
-was_data <- va_acs_data %>%
+was_data <- acs_data %>%
   filter(variable %in% c("white", "asian")) %>%
   group_by(county_code) %>%
   group_modify(~
@@ -93,13 +94,13 @@ was_data <- va_acs_data %>%
                                weight = "estimate"
                  )) %>% arrange(desc(est))
 
-va_acs_data <- merge(va_acs_data, 
+acs_data <- merge(acs_data, 
                      was_data[, c ("est", "county_code")], 
                      by = "county_code")
-va_acs_data <- rename(va_acs_data, was = est)
+acs_data <- rename(acs_data, was = est)
 
 ##White - Pacific Islander
-wnhpi_data <- va_acs_data %>%
+wnhpi_data <- acs_data %>%
   filter(variable %in% c("white", "native_hawaiian_pacific_islander")) %>%
   group_by(county_code) %>%
   group_modify(~
@@ -109,13 +110,13 @@ wnhpi_data <- va_acs_data %>%
                                weight = "estimate"
                  )) %>% arrange(desc(est))
 
-va_acs_data <- merge(va_acs_data, 
+acs_data <- merge(acs_data, 
                      wnhpi_data[, c ("est", "county_code")], 
                      by = "county_code")
-va_acs_data <- rename(va_acs_data, wnhpi = est)
+acs_data <- rename(acs_data, wnhpi = est)
 
 #White-Latinx
-wl_data <- va_acs_data %>%
+wl_data <- acs_data %>%
   filter(variable %in% c("white", "latinx")) %>%
   group_by(county_code) %>%
   group_modify(~
@@ -125,13 +126,13 @@ wl_data <- va_acs_data %>%
                                weight = "estimate"
                  )) %>% arrange(desc(est))
 
-va_acs_data <- merge(va_acs_data, 
+acs_data <- merge(acs_data, 
                      wl_data[, c ("est", "county_code")], 
                      by = "county_code")
-va_acs_data <- rename(va_acs_data, wl = est)
+acs_data <- rename(acs_data, wl = est)
 
 ##White-Multi
-wm_data <- va_acs_data %>%
+wm_data <- acs_data %>%
   filter(variable %in% c("white", "multi_racial")) %>%
   group_by(county_code) %>%
   group_modify(~
@@ -141,33 +142,33 @@ wm_data <- va_acs_data %>%
                                weight = "estimate"
                  )) %>% arrange(desc(est))
 
-va_acs_data <- merge(va_acs_data, 
+acs_data <- merge(acs_data, 
                      wm_data[, c ("est", "county_code")], 
                      by = "county_code")
-va_acs_data <- rename(va_acs_data, wm = est)
+acs_data <- rename(acs_data, wm = est)
 
 
 
 #Getting Shape File for Plotting
 
-va_shape = block_groups("VA", cb = TRUE, year = 2020) %>%
-  inner_join(va_acs_data, by = "GEOID")
+states_shape = tracts(states, cb = TRUE, year = 2020) %>%
+  inner_join(acs_data, by = "GEOID")
 
 #Printing Results to Table
-write.csv(va_acs_data, "virginia_data.csv", row.names = F)
+write.csv(acs_data, "acs_data.csv", row.names = F)
 
 #Plotting 
-setwd("~/GitHub/hate-crime-peoplehood/census_api/plots")
+setwd("~/GitHub/hate-crime-peoplehood/data_wrangling/plots")
 
 #White-Black Dissimilarity
-wb_plot <- ggplot(va_shape, aes(fill = wb)) + 
+wb_plot <- ggplot(states_shape, aes(fill = wb)) + 
    geom_sf(color = NA) + 
    scale_fill_viridis_c() +
    theme_minimal() +
-   labs(title = "White-Black Dissimilarity Index in Virginia",  fill = NULL)
+   labs(title = "White-Black Dissimilarity Index in US",  fill = NULL)
  
 ggsave(
-   "virginia_wb_dissimilarity.png",
+   "US_wb_dissimilarity.png",
    plot=wb_plot,
    device = png,
    path = NULL,
@@ -175,14 +176,14 @@ ggsave(
    dpi = 300)
  
 #White-American Indian Dissimilarity
-waman_plot <- ggplot(va_shape, aes(fill = waman)) + 
+waman_plot <- ggplot(states_shape, aes(fill = waman)) + 
   geom_sf(color = NA) + 
   scale_fill_viridis_c() +
   theme_minimal() +
-  labs(title = "White-American Indian or Alaska Native Dissimilarity Index in Virginia",  fill = NULL)
+  labs(title = "White-American Indian or Alaska Native Dissimilarity Index in US",  fill = NULL)
 
 ggsave(
-  "virginia_waman_dissimilarity.png",
+  "US_waman_dissimilarity.png",
   plot=waman_plot,
   device = png,
   path = NULL,
@@ -190,14 +191,14 @@ ggsave(
   dpi = 300)
  
 #White-Asian Dissimilarity
-was_plot <- ggplot(va_shape, aes(fill = was)) + 
+was_plot <- ggplot(states_shape, aes(fill = was)) + 
   geom_sf(color = NA) + 
   scale_fill_viridis_c() +
   theme_minimal() +
-  labs(title = "White-Asian Dissimilarity Index in Virginia",  fill = NULL)
+  labs(title = "White-Asian Dissimilarity Index in US",  fill = NULL)
 
 ggsave(
-  "virginia_was_dissimilarity.png",
+  "US_was_dissimilarity.png",
   plot=was_plot,
   device = png,
   path = NULL,
@@ -205,14 +206,14 @@ ggsave(
   dpi = 300)
 
 #White-Pacific Islander Dissimilarity
-wnhpi_plot <- ggplot(va_shape, aes(fill = wnhpi)) + 
+wnhpi_plot <- ggplot(states_shape, aes(fill = wnhpi)) + 
   geom_sf(color = NA) + 
   scale_fill_viridis_c() +
   theme_minimal() +
-  labs(title = "White-Native Hawaiian or Pacific Islander Dissimilarity Index in Virginia",  fill = NULL)
+  labs(title = "White-Native Hawaiian or Pacific Islander Dissimilarity Index in US",  fill = NULL)
 
 ggsave(
-  "virginia_wnhpi_dissimilarity.png",
+  "US_wnhpi_dissimilarity.png",
   plot=wnhpi_plot,
   device = png,
   path = NULL,
@@ -221,14 +222,14 @@ ggsave(
 
 
 #White-Latinx Dissimilarity
-wl_plot <- ggplot(va_shape, aes(fill = wl)) + 
+wl_plot <- ggplot(states_shape, aes(fill = wl)) + 
   geom_sf(color = NA) + 
   scale_fill_viridis_c() +
   theme_minimal() +
-  labs(title = "White-Latinx Dissimilarity Index in Virginia",  fill = NULL)
+  labs(title = "White-Latinx Dissimilarity Index in US",  fill = NULL)
 
 ggsave(
-  "virginia_wl_dissimilarity.png",
+  "US_wl_dissimilarity.png",
   plot=wl_plot,
   device = png,
   path = NULL,
@@ -236,14 +237,14 @@ ggsave(
   dpi = 300)
 
 #White-Multi Dissimilarity
-wm_plot <- ggplot(va_shape, aes(fill = wl)) + 
+wm_plot <- ggplot(states_shape, aes(fill = wl)) + 
   geom_sf(color = NA) + 
   scale_fill_viridis_c() +
   theme_minimal() +
-  labs(title = "White-Multiracial Dissimilarity Index in Virginia",  fill = NULL)
+  labs(title = "White-Multiracial Dissimilarity Index in US",  fill = NULL)
 
 ggsave(
-  "virginia_wm_dissimilarity.png",
+  "US_wm_dissimilarity.png",
   plot=wm_plot,
   device = png,
   path = NULL,
