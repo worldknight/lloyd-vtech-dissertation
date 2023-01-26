@@ -9,7 +9,12 @@ require(tidycensus)
 
 ##tidycensus::census_api_key("put_your_key_here", install = T)
 setwd("~/GitHub/hate-crime-peoplehood/data_wrangling/")
-states <- unique(fips_codes$state_code)[1:51]
+states <- unique(fips_codes$state)[1:51]
+
+#Load in Annual Survey of Jails & Census of State and Federal Adult Correctional Facilities
+
+load("38408-0001-Data.rda")
+jail_data <- as.data.frame(da38408.0001)
 
 #Defining Census Variables
 census_vars = c(
@@ -18,36 +23,47 @@ census_vars = c(
 	american_indian_alaska_native = "B03002_005",
 	asian = "B03002_006",
 	native_hawaiian_pacific_islander = "B03002_007",
-	multi_racial = "B03002_008",
+	other = "B03002_008",
+	multi_racial = "B03002_009",
 	latinx = "B03002_012",
-	rich_1 = "B19001_014",
-	rich_2 = "B19001_015",
-	rich_3 = "B19001_016",
-	rich_4 = "B19001_017",
-	poor = "B19001_002",
+	gini = "B19083_001",
 	total_population = "B03001_001"
 	)
 
 #Defining Areas and Pulling Data from Census API
 acs_data <- get_acs(geography = "county", variables = census_vars, state = states, geometry = F, year = 2020, survey = "acs5", output = "wide") %>% select(-c(ends_with("M")))
 
-#Cleaning Data  
-colnames(acs_data)[3:10] <- gsub(pattern = "E", "", colnames(acs_data)[3:10])
+education <- get_acs(geography = "county", table = "B15003", state = states, geometry = F, year = 2020, survey = "acs5", output = "wide") %>% select(-c(ends_with("M"))) 
 
-acs_data <- acs_data %>% (mutate(rich = rich_1 + rich_2 + rich_3 + rich_4))
+education <- education %>% mutate(low_education = rowSums(education[4:20])) %>% mutate(high_education = rowSums(education[21:27])) %>% select(c("GEOID", "low_education","high_education"))
 
+acs_data <- left_join(acs_data, education, by = "GEOID")
 
+#Cleaning Data
+colnames(acs_data)[3:12] <- gsub(pattern = "E", "", colnames(acs_data)[3:12])
 
 #Define measures of Social Control
-#Inequality
-acs_data<- acs_data %>% mutate(inequality = 1 - ((rich^2 + poor^2)/total_population^2))
+#Inequality is measured by the Gini Index and is included in the ACS data.
+acs_data <- acs_data %>% rename("inequality" = "gini") %>% relocate ("inequality", .after = "high_education")
 
 #Vertical Segmentation
+acs_data <- acs_data %>% mutate(vertical_segmentation = 1 - ((high_education^2 + low_education^2)/(total_population)^2))
 
 #Social Distance
-acs_data<- acs_data %>% mutate(social_distance = 1 - ((white^2 + black^2 + american_indian_alaska_native^2 + asian^2 + native_hawaiian_pacific_islander^2 + multi_racial^2 + latinx^2)/total_population^2))
+counts_racial <- acs_data[3:10]
+calc_blau <- function(x, N){
+  N <- sum(x)
+  return(1 - sum(x^2)/(N^2));}
+
+acs_data$social_distance <- apply(counts_racial, 1, calc_blau)
+
 
 #Functional Unity
-##This will be measured by the prison population divided by the total population.
+##This will be measured by an index of the prison and jail populations divided by the total population.
+#Merge jail data
+jail_data <- jail_data %>% select(c("CNTYFIPS", "TOTPOP")) %>% rename ("GEOID" = "CNTYFIPS", "jail_pop" = "TOTPOP")
+jail_data <- jail_data %>% group_by(GEOID) %>% summarise(total_jail_population = sum(jail_pop))
+acs_data <- left_join(acs_data, jail_data, by = "GEOID")
+
 
 #Immobility
