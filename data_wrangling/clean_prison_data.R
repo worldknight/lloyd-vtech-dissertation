@@ -62,31 +62,26 @@ to_clean[9:10, "county_name"] <- 'Sacramento'
 to_clean[11, "county_name"] <- 'San Luis Obispo'
 to_clean[12, "county_name"] <- 'Marin'
 ##Colorado
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
+to_clean[13, "county_name"] <- 'Adams'
+to_clean[14, "county_name"] <- 'El Paso'
+to_clean[20, "county_name"] <- 'El Paso'
+to_clean[15:16, "county_name"] <-'Fremont'
+to_clean[18:19, "county_name"] <-'Fremont'
+to_clean[21:23, "county_name"] <- 'Fremont'
+to_clean[17, "county_name"] <- 'Las Animas'
+to_clean[24, "county_name"] <- 'Crowley'
 ##Connecticut
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
-to_clean[2, "county_name"] <-
+to_clean[25:27, "county_name"] <- 'New London'
+to_clean[28, "county_name"] <- 'Hartford'
+to_clean[29, "county_name"] <- 'Tolland'
+to_clean[30, "county_name"] <- 'New Haven'
+to_clean[31, "county_name"] <- 'Windham'
+to_clean[32, "county_name"] <- 'Fairfield'
+to_clean[33, "county_name"] <- 'New London'
+to_clean[34, "county_name"] <- 'Hartford'
+to_clean[35, "county_name"] <- 'New Haven'
+to_clean[36, "county_name"] <-'Tolland'
+to_clean[37:38, "county_name"] <- 'Hartford'
 #Florida
 to_clean[2, "county_name"] <-
 to_clean[2, "county_name"] <-
