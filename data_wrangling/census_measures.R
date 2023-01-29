@@ -15,6 +15,7 @@ states <- unique(fips_codes$state)[1:51]
 
 load("38408-0001-Data.rda")
 jail_data <- as.data.frame(da38408.0001)
+prison_data <- read_csv("prison_data.csv")
 
 #Defining Census Variables
 census_vars = c(
@@ -28,6 +29,7 @@ census_vars = c(
 	latinx = "B03002_012",
 	gini = "B19083_001",
 	total_population = "B03001_001"
+	
 	)
 
 #Defining Areas and Pulling Data from Census API
@@ -65,5 +67,8 @@ jail_data <- jail_data %>% select(c("CNTYFIPS", "TOTPOP")) %>% rename ("GEOID" =
 jail_data <- jail_data %>% group_by(GEOID) %>% summarise(total_jail_population = sum(jail_pop))
 acs_data <- left_join(acs_data, jail_data, by = "GEOID")
 
+acs_data[c('county_name', 'level', 'state_name')] <- str_split_fixed(acs_data$NAME, ' ', 3)
+acs_data <- acs_data %>% select(-c("NAME", "level"))
+state_join <- fips_codes %>% select(c('state', 'state_name'))
 
 #Immobility
