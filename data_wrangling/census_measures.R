@@ -1,7 +1,7 @@
 #Hate Crime as Attacks on Peoplehood
 #Jonathan A. LLoyd
 #Virginia Tech Department of Sociology
-#Last Updated: 01.12.2023
+#Last Updated: 01.30.2023
 
 #Setup
 require(tidyverse)
@@ -66,9 +66,18 @@ acs_data$social_distance <- apply(counts_racial, 1, calc_blau)
 jail_data <- jail_data %>% select(c("CNTYFIPS", "TOTPOP")) %>% rename ("GEOID" = "CNTYFIPS", "jail_pop" = "TOTPOP")
 jail_data <- jail_data %>% group_by(GEOID) %>% summarise(total_jail_population = sum(jail_pop))
 acs_data <- left_join(acs_data, jail_data, by = "GEOID")
-
 acs_data[c('county_name', 'level', 'state_name')] <- str_split_fixed(acs_data$NAME, ' ', 3)
 acs_data <- acs_data %>% select(-c("NAME", "level"))
-state_join <- fips_codes %>% select(c('state', 'state_name'))
+
+##Merge prison data
+state_join <- fips_codes %>% select(c('state', 'state_name')) %>% unique()
+state_join$state <- tolower(state_join$state)
+prison_data <- prison_data %>% left_join(state_join, by = 'state')
+prison_data <- prison_data %>% group_by(county_name, state_name) %>% summarize(total_prison_pop = sum(prison_pop))
+
+acs_data <- acs_data %>% left_join(prison_data, by = c('county_name', 'state_name'))
+
+##Functional Unity Measure
+acs_data$functional_unity = (acs_data$total_jail_population + acs_data$total_prison_pop)/acs_data$total_population
 
 #Immobility

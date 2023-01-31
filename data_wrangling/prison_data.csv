@@ -1,4 +1,4 @@
-"city","state_name","prison_pop","county_name"
+"city","state","prison_pop","county_name"
 "anchorage","ak",12,"Anchorage"
 "fairbanks","ak",21,"Fairbanks North Star"
 "nome","ak",27,"Nome"

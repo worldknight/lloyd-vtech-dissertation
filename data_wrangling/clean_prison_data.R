@@ -3,7 +3,6 @@
 #Setup
 require(tidyverse)
 require(tidycensus)
-require(crosstable)
 setwd("~/GitHub/hate-crime-peoplehood/data_wrangling/")
 states <- unique(fips_codes$state)[1:51]
 load("38325-0001-Data.rda")
@@ -277,4 +276,5 @@ to_clean[229:230, "county_name"] <-'Preston'
 
 #Re-Merge
 prison_data <- prison_data_a %>% full_join(to_clean)
+prison_data <- prison_data %>% rename("state" = "state_name")
 write.csv(prison_data, "prison_data.csv", row.names = F)
