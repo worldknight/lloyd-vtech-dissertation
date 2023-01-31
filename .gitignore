@@ -5,3 +5,4 @@ kaggle.json
 archive.zip
 uscities.csv
 unassigned.csv
+*.rda

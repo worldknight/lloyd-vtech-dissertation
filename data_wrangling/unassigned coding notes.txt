@@ -1,4 +1,0 @@
-Most cities in the unassigned data are associated with villages, towns, townships,  unincorporated areas, and other areas generally not considered cities, or else areas that overlap multiple counties. In the case of the latter, I've opted to look up address, specifically ZIP code info to determine which county the associated hate group belongs to.
-
-Regarding the Golden State Skinheads:
-There is no contact info for the Golden State Skinheads and the group's websites have been defunct for years. However, a websearch shows that the Golden State Skinheads website was registered from Upland, CA  in 2011, with other addresses consisting of a PO Box in Castaic and a house in Morro Bay. As such, I am going to code the Golden State Skinheads as being in San Bernardino County for the southern part, and drop the northern entry as I can find no county data associated with it.

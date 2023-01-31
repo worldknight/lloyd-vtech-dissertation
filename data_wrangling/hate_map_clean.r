@@ -31,7 +31,7 @@ hate_groups_clean <- hate_groups_clean[hate_groups_clean$state_name %in% states,
 
 #Mapping Cities to Counties
 ##Get dictionary file 
-US <- read_csv("~/Github/hate-crime-peoplehood/county_map.csv")
+US <- read_csv("county_map.csv")
 US_mapping <- US %>% select(., c("city", "state_name", "county_name"))
 US_mapping <- US_mapping[US_mapping$state_name %in% states,]
 
