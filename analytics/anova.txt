@@ -1,0 +1,10 @@
+Call:
+   aov(formula = total_hc ~ hg, data = df)
+
+Terms:
+                      hg Residuals
+Sum of Squares   18519.6  348579.2
+Deg. of Freedom        1      3160
+
+Residual standard error: 10.50285
+Estimated effects may be unbalanced

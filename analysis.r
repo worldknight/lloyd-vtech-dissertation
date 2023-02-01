@@ -9,6 +9,8 @@ require(table1)
 require(flextable)
 require(ggplot2)
 require(usmap)
+require(huxtable)
+require(jtools)
 setwd("~/GitHub/hate-crime-peoplehood/analytics/")
 df <- read_csv("../data.csv")
 
@@ -19,8 +21,7 @@ df$hg <- ifelse(df$total_hg <=0, FALSE, TRUE)
 df <- df %>% rename("fips" = "GEOID")
 df$hc_cat = cut(df$total_hc, breaks = c(0, 1, 40, 70, 110, Inf), labels = c("None","1-39", "40-69", "70-110", "Over 110"), include.lowest = TRUE, right = T)
 
-
-##Descriptive Statistics
+#Label data columns
 label(df$inequality) <- "Inequality"
 label(df$vertical_segmentation) <- "Vertical Segmentation"
 label(df$social_distance) <- "Social Distance"
@@ -31,17 +32,40 @@ label(df$hg) <- "Hate Group Present?"
 label(df$hc_cat) <- "Hate Crime Level"
 
 
+#Descriptive Statistics
 descrip_stats <- table1(~inequality + vertical_segmentation + social_distance + functional_unity + social_immobility + hg + total_hc + hc_cat, data = df)
 
-descrip_stats <- t1flex(descrip_stats, tablefn = c("flextable"))
-save_as_docx(descrip_stats, path = "test.docx", align = "center")
 #Run Regressions
+self_help_regression <- lm(total_hc ~ inequality + vertical_segmentation + social_distance + functional_unity + social_immobility, data = df)
+hg_anova <- aov(total_hc ~ hg, data = df)
 
+#Save Summaries
+descrip_stats <- t1flex(descrip_stats, tablefn = c("flextable"))
+save_as_docx(descrip_stats, path = "descriptives.docx", align = "center")
 
+reg.sum <- summ(self_help_regression)
+export_summs(reg.sum, ci_level = 0.95, to.file = "Word", file.name = "regression.docx")
+
+sink(file = "anova.txt")
+print(hg_anova)
+sink()
 
 #Plots
-discrete_pallettes <- list(c("snow", "red2"))
+##Regression Effects
+self_help <- list("inequality", "vertical_segmentation", "social_distance", "functional_unity", "social_immobility")
+plot_x <- lapply(self_help, function(i){
+  
+  print(i)
+  
+  sh.x <- effect_plot(self_help_regression, pred = !!rlang::sym(i))
+  
+  ggsave(filename = paste((i), "regression_effect.png", sep ="_"), plot = sh.x, width=10.5, height = 6.0625, dpi = 600)
+                        }
+  )
 
+##Maps
+###I ran these separately insteap of in a loop because I wanted to use unique colors for each.
+discrete_pallettes <- list(c("snow", "red2"))
 hg_map <- plot_usmap(regions = 'counties',data = df,values="hg") + labs(title= "Hate Groups by County (2020)") + theme(panel.background = element_rect(colour = "black")) + scale_fill_discrete(type=discrete_pallettes, name = "Hate Group Present", labels = c("No Hate Group Present", "Hate Group Present")) + theme(legend.position = "right")
 
 hc_map <- plot_usmap(regions = 'counties',data = df,values="hc_cat", color = "gray") + labs(title= "Hate Crimes by County (2020)") + theme(panel.background = element_rect(colour = "black")) + scale_fill_discrete(type = c("snow", "lightskyblue", "midnightblue", "yellow", "red2"), name = "Hate Crime Level") + theme(legend.position =  "right")
