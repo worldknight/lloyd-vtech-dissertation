@@ -43,6 +43,8 @@ acs_data <- acs_data %>% left_join(moved_data, by = "GEOID")
 
 #Cleaning Data
 colnames(acs_data)[3:12] <- gsub(pattern = "E", "", colnames(acs_data)[3:12])
+acs_data <- acs_data %>% separate(NAME, into = c("county_name", "state_name"), sep = ", ")
+acs_data$county_name <- gsub("County", "", acs_data$county_name)
 
 #Define measures of Social Control
 #Inequality is measured by the Gini Index and is included in the ACS data.
@@ -52,7 +54,7 @@ acs_data <- acs_data %>% rename("inequality" = "gini") %>% relocate ("inequality
 acs_data <- acs_data %>% mutate(vertical_segmentation = 1 - ((high_education^2 + low_education^2)/(total_population)^2))
 
 #Social Distance
-counts_racial <- acs_data[3:10]
+counts_racial <- acs_data[4:11]
 calc_blau <- function(x, N){
   N <- sum(x)
   return(1 - sum(x^2)/(N^2));}
@@ -65,8 +67,6 @@ acs_data$social_distance <- apply(counts_racial, 1, calc_blau)
 jail_data <- jail_data %>% select(c("CNTYFIPS", "TOTPOP")) %>% rename ("GEOID" = "CNTYFIPS", "jail_pop" = "TOTPOP")
 jail_data <- jail_data %>% group_by(GEOID) %>% summarise(total_jail_population = sum(jail_pop))
 acs_data <- left_join(acs_data, jail_data, by = "GEOID")
-acs_data[c('county_name', 'level', 'state_name')] <- str_split_fixed(acs_data$NAME, ' ', 3)
-acs_data <- acs_data %>% select(-c("NAME", "level"))
 acs_data["total_jail_population"][is.na(acs_data["total_jail_population"])] <- 0
 
 ##Merge prison data
@@ -86,5 +86,4 @@ acs_data$social_immobility = 1 - (acs_data$last_five_years/acs_data$total_popula
 acs_data <- acs_data %>% relocate("social_immobility", .after="functional_unity")
 
 ##Write to CSV for analytics
-setwd("..")
 write.csv(acs_data, "census_measures.csv", row.names = F)
