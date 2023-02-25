@@ -1,8 +1,7 @@
 #Hate Crime as Attacks on Peoplehood
 #Jonathan A. LLoyd
 #Virginia Tech Department of Sociology
-#Last Updated: 01.31.2023
-
+#Last Updated: 02.13.2023
 #Setup
 require(tidyverse)
 require(table1)
@@ -10,6 +9,7 @@ require(flextable)
 require(ggplot2)
 require(usmap)
 require(huxtable)
+
 require(jtools)
 setwd("~/GitHub/hate-crime-peoplehood/analytics/")
 df <- read_csv("../data.csv")
@@ -20,24 +20,25 @@ df$id <- paste(df$county_name, ",", df$state_name)
 df$hg <- ifelse(df$total_hg <=0, FALSE, TRUE)
 df <- df %>% rename("fips" = "GEOID")
 df$hc_cat = cut(df$total_hc, breaks = c(0, 1, 40, 70, 110, Inf), labels = c("None","1-39", "40-69", "70-110", "Over 110"), include.lowest = TRUE, right = T)
+df$hc_rep <- if_else(df$total_hc >= 1, TRUE, FALSE)
 
 #Label data columns
-label(df$inequality) <- "Inequality"
-label(df$vertical_segmentation) <- "Vertical Segmentation"
-label(df$social_distance) <- "Social Distance"
-label(df$functional_unity) <- "Functional Unity"
-label(df$social_immobility) <- "Social Immobility"
-label(df$total_hc) <- "Hate Crime"
-label(df$hg) <- "Hate Group Present?"
-label(df$hc_cat) <- "Hate Crime Level"
+table1::label(df$inequality) <- "Inequality"
+table1::label(df$vertical_segmentation) <- "Vertical Segmentation"
+table1::label(df$social_distance) <- "Social Distance"
+table1::label(df$functional_unity) <- "Functional Unity"
+table1::label(df$social_immobility) <- "Social Immobility"
+table1::label(df$total_hc) <- "Total Hate Crime"
+table1::label(df$hg) <- "Hate Group Present?"
+table1::label(df$hc_cat) <- "Hate Crime Level"
+table1::label(df$hc_rep) <- "Hate Crime Reported?"
 
 
 #Descriptive Statistics
 descrip_stats <- table1(~inequality + vertical_segmentation + social_distance + functional_unity + social_immobility + hg + total_hc + hc_cat, data = df)
 
 #Run Regressions
-self_help_regression <- lm(total_hc ~ inequality + vertical_segmentation + social_distance + functional_unity + social_immobility, data = df)
-hg_anova <- aov(total_hc ~ hg, data = df)
+self_help_regression <- lm(hc_rep ~ hg +inequality + vertical_segmentation + social_distance + functional_unity + social_immobility, data = df)
 
 #Save Summaries
 descrip_stats <- t1flex(descrip_stats, tablefn = c("flextable"))
@@ -52,7 +53,7 @@ sink()
 
 #Plots
 ##Regression Effects
-self_help <- list("inequality", "vertical_segmentation", "social_distance", "functional_unity", "social_immobility")
+self_help <- list("hg", "inequality", "vertical_segmentation", "social_distance", "functional_unity", "social_immobility")
 plot_x <- lapply(self_help, function(i){
   
   print(i)
@@ -79,8 +80,6 @@ sd_map <- plot_usmap(regions = 'counties',data = df,values="social_distance", co
 funity_map <- plot_usmap(regions = 'counties',data = df,values="functional_unity", color = "black") + labs(title= "Functional Unity by County (2020)") + theme(panel.background = element_rect(colour = "black")) + scale_fill_continuous(name = "Functional Unity", label = scales::comma, low = "slategray2", high = "maroon") + theme(legend.position =  "right")
 
 si_map <- plot_usmap(regions = 'counties',data = df,values="social_immobility", color = "black") + labs(title= "Social Immobility by County (2020)") + theme(panel.background = element_rect(colour = "black")) + scale_fill_continuous(name = "SI", label = scales::comma, low = "violetred", high = "black") + theme(legend.position =  "right")
-
-
 
 ##Save Plots
 ggsave("hg_distribution_2020.png", plot = hg_map, width=10.5, height = 6.0625, dpi = 600)
